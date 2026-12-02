@@ -135,6 +135,8 @@ _Non-breaking changes:
   * `Storage.commit`: if all writes are no-op updates, don't commit. Instead, return the repo's existing head commit, and pass the allocated sequence number to the callback as `lost_seq`.
 * `firehose`:
   * `subscribeRepos`: populate `since` in `#commit` events with the previous commit's rev.
+* `datastore_storage`:
+  * `AtpRemoteBlob.get_or_create`: store `mime_type` lower case, without parameters, eg `image/png` for `Image/PNG; charset=binary`.
 
 ### 3.1 - 2026-10-18
 

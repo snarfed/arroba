@@ -538,7 +538,7 @@ class AtpRemoteBlob(ndb.Model):
             self.put()
 
         # check type, size
-        self.mime_type = (resp.headers.get('Content-Type')
+        self.mime_type = (webutil.util.content_type(resp)
                           or mimetypes.guess_type(url)[0]
                           or 'application/octet-stream')
         length = resp.headers.get('Content-Length')

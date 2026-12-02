@@ -489,6 +489,18 @@ class DatastoreStorageTest(DatastoreTest):
         self.assertEqual(1280, blob.width)
         self.assertEqual(720, blob.height)
 
+    def test_create_remote_blob_mime_type_strips_params(self):
+        mock_get = MagicMock(return_value=requests_response(
+            'blob contents', content_type='Image/PNG; charset=binary'))
+
+        blob = AtpRemoteBlob.get_or_create(url='http://blob', get_fn=mock_get)
+        self.assertEqual({
+            '$type': 'blob',
+            'ref': BLOB_CID,
+            'mimeType': 'image/png',
+            'size': 13,
+        }, blob.as_object())
+
     def test_create_remote_blob_default_mime_type(self):
         mock_get = MagicMock(return_value=requests_response(
             'blob contents', content_type='application/octet-stream'))
