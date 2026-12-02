@@ -8,7 +8,7 @@ import jwt
 from lexrpc.flask_server import init_flask
 from lexrpc.server import Server
 from webutil.testutil import NOW, requests_response
-from webutil.util import HTTP_TIMEOUT
+from webutil.util import HTTP_TIMEOUT, json_loads
 from werkzeug.exceptions import HTTPException
 from werkzeug.wrappers import Response
 
@@ -590,6 +590,16 @@ class ReadAfterWriteTest(testutil.TestCase):
             with self.subTest(actor=actor):
                 resp = self.get('app.bsky.feed.getAuthorFeed', actor=actor)
                 self.assertEqual({'feed': [{'post': MY_POST_VIEW}]}, resp.json)
+
+    @patch('webutil.util.session.request', return_value=requests_response(
+        '{"feed": []}', headers=REV_HEADER, content_type='None'))
+    def test_author_feed_no_content_type(self, _, __):
+        self.commit('app.bsky.feed.post', '3kmine', MY_POST)
+
+        resp = self.client.get('/xrpc/app.bsky.feed.getAuthorFeed',
+                               query_string={'actor': 'did:web:user.com'})
+        self.assertEqual(200, resp.status_code)
+        self.assertEqual({'feed': []}, json_loads(resp.get_data()))
 
     @patch('webutil.util.session.request', return_value=requests_response(
         {'feed': []}, headers=REV_HEADER))

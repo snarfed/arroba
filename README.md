@@ -137,6 +137,8 @@ _Non-breaking changes:
   * `subscribeRepos`: populate `since` in `#commit` events with the previous commit's rev.
 * `datastore_storage`:
   * `AtpRemoteBlob.get_or_create`: store `mime_type` lower case, without parameters, eg `image/png` for `Image/PNG; charset=binary`.
+* `xrpc_proxy`:
+  * Fix crash when the upstream response has no `Content-Type`.
 
 ### 3.1 - 2026-10-18
 

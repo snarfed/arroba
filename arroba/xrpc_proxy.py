@@ -232,7 +232,7 @@ def handler(nsid):
     headers.pop('Content-Length', None)
 
     if (resp.status_code == 200
-            and resp.headers.get('Content-Type').startswith('application/json')
+            and webutil.util.content_type(resp) == 'application/json'
             and (rev := resp.headers.get('Atproto-Repo-Rev'))
             and (output := read_after_write(nsid, resp.json(), rev, user_did,
                                             service_did=target_did))):
