@@ -223,9 +223,39 @@ class Collector(threading.Thread):
         self.limit = limit
 
     def run(self):
+        while True:
+            try:
+                self._preload()
+                break
+            except BaseException:
+                # eg memcache is down or was flushed, so we can't get the last seq
+                logger.exception("Couldn't preload, will retry")
+                time.sleep(SUBSCRIBE_REPOS_BATCH_DELAY.total_seconds())
+
+        started.set()
+
+        while True:
+            last_seq_before = self.last_seq
+
+            try:
+                # return is only for unit tests, _collect only returns if it hits limit
+                return self._collect()
+            except BaseException as e:
+                # https://github.com/snarfed/bridgy-fed/issues/2150
+                logger.exception('Uncaught exception')
+                time.sleep(SUBSCRIBE_REPOS_BATCH_DELAY.total_seconds())
+
+            # only for unit tests
+            if self.limit:
+                seen = self.last_seq - last_seq_before
+                self.limit -= seen
+                logger.info(f'saw {seen} events, lowered limit to {self.limit}')
+
+    def _preload(self):
+        """Loads the rollback window of recent events into memory."""
         logger.info(f'preloading rollback window ({PRELOAD_WINDOW})')
         self.last_seq = server.storage.sequences.last(SUBSCRIBE_REPOS_NSID)
-        assert self.last_seq is not None
+        assert self.last_seq is not None, 'no last seq'
         query = server.storage.read_events_by_seq(
             start=max(self.last_seq - PRELOAD_WINDOW + 1, 0))
 
@@ -247,25 +277,6 @@ class Collector(threading.Thread):
         if rollback:
             self.last_seq = rollback[-1][1]['seq']
             logger.info(f'  preloaded seqs {rollback[0][1]["seq"]}-{self.last_seq}')
-
-        started.set()
-
-        while True:
-            last_seq_before = self.last_seq
-
-            try:
-                # return is only for unit tests, _collect only returns if it hits limit
-                return self._collect()
-            except BaseException as e:
-                # https://github.com/snarfed/bridgy-fed/issues/2150
-                logger.exception('Uncaught exception')
-                time.sleep(SUBSCRIBE_REPOS_BATCH_DELAY.total_seconds())
-
-            # only for unit tests
-            if self.limit:
-                seen = self.last_seq - last_seq_before
-                self.limit -= seen
-                logger.info(f'saw {seen} events, lowered limit to {self.limit}')
 
     def _collect(self):
         """Inner loop for collecting new events and sending them to subscribers."""

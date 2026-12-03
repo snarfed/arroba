@@ -1316,6 +1316,21 @@ class SubscribeReposTest(testutil.XrpcTestCase):
 
         self.assertEqual({'op': 1, 't': '#sync'}, received[0][0])
 
+    @patch('arroba.firehose.PRELOAD_WINDOW', 1)
+    @patch('arroba.server.storage.sequences.last', side_effect=[
+        ConnectionError('memcache is down'),
+        None,
+        5,
+    ])
+    def test_preload_retries_when_last_seq_unavailable(self, mock_last, *_):
+        self.storage.commit(self.repo, [Write(Action.CREATE, 'co.ll', next_tid(), {'foo': 'bar'})])
+
+        firehose.start(limit=0)
+        firehose.collector.join()
+
+        self.assertEqual(3, mock_last.call_count)
+        self.assertEqual([5], [event[1]['seq'] for event in firehose.rollback])
+
     @patch('arroba.firehose.PRELOAD_WINDOW', 0)
     def test_collect_uncaught_exception_updates_last_seq(self, *_):
         orig_process_event = firehose.process_event
