@@ -49,7 +49,6 @@ dependencies = [
     'pymediainfo>=6.0.0',
     'pywebutil>=3.0',
     'requests>=2.0',
-    'requests-hardened>=1.0',
 ]
 
 [project.optional-dependencies]
