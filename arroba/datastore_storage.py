@@ -503,7 +503,7 @@ class AtpRemoteBlob(ndb.Model):
         blob.validate(max_size=max_size, accept_types=accept_types, name=name)
         return blob
 
-    def maybe_fetch(self, get_fn=requests.get):
+    def maybe_fetch(self, get_fn=webutil.util.session.get):
         """Fetches the blob from its URL and updates its metadata, if necessary.
 
         Args:
