@@ -139,7 +139,7 @@ def list_records(input, repo=None, collection=None, limit=50, cursor=None,
     records = [
         {
             'uri': at_uri(repo.did, *entry.key.split('/', 2)),  # collection, rkey
-            'cid': dag_cbor_cid(record).encode('base32'),
+            'cid': entry.value.encode('base32'),
             'value': record,
         }
         for entry, record in zip(entries, records)]

@@ -129,6 +129,7 @@ _Non-breaking changes:
 
 * `permissions`: add [`blob`](https://atproto.com/specs/permission#blob) support.
 * `xrpc_repo`:
+  * `listRecords`: optimize, don't re-encode records to compute their CIDs.
   * `uploadBlob`: enforce `blob` OAuth scopes.
   * `importRepo`: return HTTP 400 on truncated or empty CAR input instead of crashing.
 * `storage`:
