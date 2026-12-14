@@ -75,13 +75,14 @@ def get_record(input, repo=None, collection=None, rkey=None, cid=None):
         raise ValueError(f'cid not supported yet')
 
     repo = server.load_repo(input['repo'])
-    if not (record := repo.get_record(collection, rkey)):
+    if not (record_cid := repo.mst.get(f'{collection}/{rkey}')):
         raise XrpcError(f'{collection} {rkey} not found', name='RecordNotFound')
 
+    record = server.storage.read(record_cid)
     return {
         'uri': at_uri(repo.did, collection, rkey),
-        'cid': dag_cbor_cid(record).encode('base32'),
-        'value': record,
+        'cid': record_cid.encode('base32'),
+        'value': record.decoded,
     }
 
 
