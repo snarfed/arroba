@@ -151,7 +151,9 @@ class UtilTest(TestCase):
 
     def test_media_metadata_audio(self):
         track = media_metadata(Path(__file__).with_name('sample.mp3').read_bytes())
-        self.assertEqual((None, None, 3239), (track.width, track.height, track.duration))
+        self.assertEqual((None, None), (track.width, track.height))
+        # varies across MediaInfo versions
+        self.assertAlmostEqual(3239, track.duration, delta=200)  # ms
 
     @patch.object(MediaInfo, 'parse', return_value=MagicMock(
         video_tracks=[MagicMock(width=123, height=456, duration='4740.000001')]))
