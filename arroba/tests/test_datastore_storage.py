@@ -2,6 +2,7 @@
 from collections import namedtuple
 from datetime import timedelta
 import gc
+import io
 import os
 from pathlib import Path
 from threading import Barrier, Thread
@@ -15,6 +16,7 @@ from lexrpc import ValidationError
 from multiformats import CID
 from pymediainfo import MediaInfo
 import requests
+import urllib3
 from webutil.appengine_config import ndb_client
 from webutil.testutil import NOW, requests_response
 import webutil.util
@@ -811,6 +813,46 @@ class DatastoreStorageTest(DatastoreTest):
         blob = blob.key.get()
         self.assertIsNone(blob.status)
         self.assertEqual(NOW, blob.last_fetched)
+
+    @patch('requests.get')
+    def test_get_or_create_truncated_body_refetches(self, mock_get):
+        for i, props in enumerate((
+                {'mime_type': 'application/octet-stream'},
+                {'cid': '123', 'size': 10, 'mime_type': 'image/foo'},
+        )):
+            with self.subTest(props=props):
+                truncated = requests_response(
+                    content_type='image/png', headers={'Content-Length': '99'})
+                truncated._content = False
+                truncated.raw = urllib3.HTTPResponse(
+                    body=io.BytesIO(b'blob'), headers={'Content-Length': '99'},
+                    preload_content=False)
+                mock_get.side_effect = [
+                    truncated,
+                    requests_response('blob contents', content_type='image/png'),
+                ]
+
+                url = f'http://blob/{i}'
+                key = AtpRemoteBlob(id=url, **props).put()
+
+                with self.assertRaises(requests.RequestException):
+                    AtpRemoteBlob.get_or_create(url=url, get_fn=mock_get)
+
+                blob = key.get(use_cache=False)
+                self.assertIsNone(blob.last_fetched)
+                self.assertIsNone(blob.status)
+                self.assertEqual(props.get('cid'), blob.cid)
+                self.assertEqual(props.get('size'), blob.size)
+                self.assertEqual(props['mime_type'], blob.mime_type)
+
+                got = AtpRemoteBlob.get_or_create(url=url, get_fn=mock_get)
+                self.assertEqual({
+                    '$type': 'blob',
+                    'ref': BLOB_CID,
+                    'mimeType': 'image/png',
+                    'size': 13,
+                }, got.as_object())
+                self.assertEqual(NOW, got.last_fetched)
 
     @patch.object(webutil.util.session, 'get')
     def test_get_or_create_content(self, mock_get):

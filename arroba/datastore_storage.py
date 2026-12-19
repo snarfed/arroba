@@ -538,22 +538,32 @@ class AtpRemoteBlob(ndb.Model):
             self.put()
 
         # check type, size
-        self.mime_type = (webutil.util.content_type(resp)
-                          or mimetypes.guess_type(url)[0]
-                          or 'application/octet-stream')
+        mime_type = (webutil.util.content_type(resp)
+                     or mimetypes.guess_type(url)[0]
+                     or 'application/octet-stream')
         length = resp.headers.get('Content-Length')
-        logger.info(f'Got {resp.status_code} {self.mime_type} {length} bytes {resp.url}')
+        logger.info(f'Got {resp.status_code} {mime_type} {length} bytes {resp.url}')
 
         try:
-            length = self.size = int(length)
+            length = int(length)
         except (TypeError, ValueError):
-            pass  # read body and check length manually below
+            length = None  # read body and check length manually below
 
-        if self.size and self.size > BLOB_MAX_BYTES:
+        if length and length > BLOB_MAX_BYTES:
+            self.mime_type = mime_type
+            self.size = length
             self.put()
             raise ValidationError(f'{url} Content-Length {length} is over BLOB_MAX_BYTES')
 
-        self.set_content(resp.content, self.mime_type)
+        try:
+            content = resp.content  # reads response body
+        except OSError as e:
+            logger.info(f"Couldn't read blob body, will refetch next time: {e}")
+            self.last_fetched = None
+            self.put()
+            raise
+
+        self.set_content(content, mime_type)
 
     def set_content(self, content, mime_type):
         """Updates this blob's metadata from its contents, and stores it.

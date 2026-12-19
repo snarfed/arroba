@@ -139,6 +139,7 @@ _Non-breaking changes:
   * `Collector`: if preloading the rollback window fails at startup, eg because memcache is down or was flushed, retry instead of dying.
 * `datastore_storage`:
   * `AtpRemoteBlob.get_or_create`: store `mime_type` lower case, without parameters, eg `image/png` for `Image/PNG; charset=binary`.
+  * `AtpRemoteBlob.get_or_create`: if the connection drops while we're reading the blob's body, refetch it next time instead of never trying again.
 * `xrpc_proxy`:
   * Fix crash when the upstream response has no `Content-Type`.
 
