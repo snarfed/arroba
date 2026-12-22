@@ -24,7 +24,7 @@ from webutil.util import HTTP_TIMEOUT, parse_iso8601, session
 from . import did
 from . import permissions
 from . import server
-from .util import at_uri, dag_cbor_cid, service_jwt, USER_AGENT
+from .util import at_uri, dag_cbor_cid, service_jwt
 
 logger = logging.getLogger(__name__)
 
@@ -182,7 +182,6 @@ def handler(nsid):
                         privkey=key, aud=target_did, lxm=nsid,
                         expiration=JWT_EXPIRATION)
     headers = {
-        'User-Agent': USER_AGENT,
         'Authorization': f'Bearer {token}',
         # we stream the body back in its original encoding. no Accept-Encoding
         # isn't the same as "any encoding is fine," so default to none explicitly

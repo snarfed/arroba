@@ -12,6 +12,7 @@ import google.cloud.logging
 from google.cloud import ndb
 import jwt
 import lexrpc.flask_server
+import webutil.util
 
 logger = logging.getLogger(__name__)
 logging.basicConfig()
@@ -27,6 +28,8 @@ from arroba.repo import Repo
 from arroba import server
 from arroba import util
 from arroba import xrpc_proxy, xrpc_repo, xrpc_server, xrpc_sync
+
+webutil.util.set_user_agent('arroba (https://arroba.readthedocs.io/)')
 
 os.environ.setdefault('APPVIEW_HOST', 'api.bsky-sandbox.dev')
 os.environ.setdefault('RELAY_HOST', os.environ.get('BGS_HOST') or 'bgs.bsky-sandbox.dev')
@@ -154,7 +157,7 @@ RELAY_JWT = util.service_jwt(host=os.environ['RELAY_HOST'],
                              privkey=privkey,
                              expiration=timedelta(days=999))
 RELAY_HEADERS = {
-      'User-Agent': util.USER_AGENT,
+      'User-Agent': webutil.util.user_agent,
       'Authorization': f'Bearer {RELAY_JWT}',
 }
 
@@ -162,8 +165,7 @@ RELAY_HEADERS = {
 # delay because we're not up and serving XRPCs at this point yet. not sure why not.
 if is_prod:
     def request_crawl():
-        relay = lexrpc.client.Client(f'https://{relay}',
-                                     headers={'User-Agent': util.USER_AGENT})
+        relay = lexrpc.client.Client(f'https://{os.environ["RELAY_HOST"]}', headers=RELAY_HEADERS)
         resp = relay.com.atproto.sync.requestCrawl({'hostname': os.environ['PDS_HOST']})
         logger.info(resp)
 

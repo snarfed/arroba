@@ -142,6 +142,7 @@ _Non-breaking changes:
   * `AtpRemoteBlob.get_or_create`: if the connection drops while we're reading the blob's body, refetch it next time instead of never trying again.
 * `xrpc_proxy`:
   * Fix crash when the upstream response has no `Content-Type`.
+  * Use webutil's user agent, configurable with `webutil.util.set_user_agent`.
 
 ### 3.1 - 2026-10-18
 
