@@ -6,6 +6,8 @@ Only supports the ``repo``, ``rpc``, and ``blob`` resources so far, along with t
 ``atproto`` and ``transition:generic`` scopes. Other resources, ``include:``
 permission sets, and other transitional scopes are rejected.
 
+``transition:generic`` doesn't include Bluesky chat, ie ``chat.bsky.*`` methods.
+
 Permissions are namedtuples whose fields are all tuples of allowed values, where
 ``*`` is a wildcard. A request to check is a permission of the same type holding
 the single concrete values it uses, eg ``Repo(('app.bsky.feed.post',),
@@ -29,6 +31,10 @@ SCOPE_ACTIONS = {action.name.lower(): action for action in Action}
 
 # printable, non-whitespace ASCII
 SCOPE_RE = re.compile(r'[!-~]+')
+
+# transition:generic doesn't include these methods
+# https://atproto.com/specs/oauth#transitional-scopes
+CHAT_NSID_PREFIX = 'chat.bsky.'
 
 # DID service reference, ie DID with required service type fragment
 AUD_RE = re.compile(r'did:[a-z]+:[^#\s]+#[^#\s]+')
@@ -186,7 +192,14 @@ def allows(scopes, permission):
     """
     assert isinstance(permission, (Repo, Rpc, Blob)), permission
 
+    is_chat = (isinstance(permission, Rpc)
+               and any(method.lower().startswith(CHAT_NSID_PREFIX)
+                       for method in permission.method))
+
     for scope in supported(scopes):
+        if scope == 'transition:generic' and is_chat:
+            continue
+
         for granted in parse(scope):
             if type(granted) is not type(permission):
                 continue
@@ -252,7 +265,13 @@ def describe(scope):
             accept = 'any' if '*/*' in perm.accept else _join(perm.accept)
             descriptions.append(f'Upload {accept} files')
         else:
-            methods = 'any' if '*' in perm.method else _join(perm.method)
+            if scope == 'transition:generic':
+                methods = 'any non-chat'
+            elif '*' in perm.method:
+                methods = 'any'
+            else:
+                methods = _join(perm.method)
+
             if '*' in perm.service:
                 service = 'any service'
             else:

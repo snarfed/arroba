@@ -133,6 +133,8 @@ class PermissionsTest(TestCase):
     def test_allows(self):
         post_create = Repo(('app.example.post',), (Action.CREATE,))
         get_foo = Rpc(('app.example.getFoo',), ('did:web:ho.st#svc',))
+        get_convo = Rpc(('chat.bsky.convo.getConvo',),
+                        ('did:web:api.bsky.chat#bsky_chat',))
         png = Blob(('image/png',))
 
         for scopes, permission, expected in (
@@ -170,6 +172,16 @@ class PermissionsTest(TestCase):
             (['rpc:app.example.getBar?aud=did:web:ho.st#svc'], get_foo, False),
             (['rpc:app.example.getFoo?aud=did:web:other.ho.st%23svc'], get_foo, False),
 
+            # transition:generic doesn't include Bluesky chat
+            (['atproto', 'transition:generic'], get_convo, False),
+            (['transition:generic'],
+             Rpc(('Chat.Bsky.convo.getConvo',), ('did:web:ho.st#svc',)), False),
+            (['transition:generic'],
+             Rpc(('chat.bskyother.getFoo',), ('did:web:ho.st#svc',)), True),
+            (['transition:generic', 'rpc:*?aud=did:web:api.bsky.chat%23bsky_chat'],
+             get_convo, True),
+            (['rpc:chat.bsky.convo.getConvo?aud=*'], get_convo, True),
+
             ([], png, False),
             (['atproto'], png, False),
             (['atproto', 'transition:generic'], png, True),
@@ -199,7 +211,7 @@ class PermissionsTest(TestCase):
         for scope, expected in (
             ('atproto', ['Know which account is yours']),
             ('transition:generic', ['Create, update, and delete all records',
-                                    'Make any requests to any service as you',
+                                    'Make any non-chat requests to any service as you',
                                     'Upload any files']),
             ('repo:*', ['Create, update, and delete all records']),
             ('repo:app.example.post',

@@ -127,7 +127,9 @@ _Breaking changes:
 
 _Non-breaking changes:
 
-* `permissions`: add [`blob`](https://atproto.com/specs/permission#blob) support.
+* `permissions`:
+  * Add [`blob`](https://atproto.com/specs/permission#blob) support.
+  * `allows`: `transition:generic` no longer includes Bluesky chat, ie `chat.bsky.*` methods.
 * `xrpc_repo`:
   * `getRecord`, `listRecords`: optimize, don't re-encode records to compute their CIDs.
   * `uploadBlob`: enforce `blob` OAuth scopes.
