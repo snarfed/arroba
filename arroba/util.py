@@ -308,7 +308,7 @@ def new_key(seed=None):
 def sign(obj, private_key):
     """Signs an object, eg a repo commit or DID document.
 
-    Adds the signature in the ``sig`` field.
+    Adds the signature in the ``sig`` field, replacing any existing signature.
 
     https://atproto.com/specs/cryptography
 
@@ -323,6 +323,7 @@ def sign(obj, private_key):
     Returns:
       dict: ``obj`` with new ``sig`` field
     """
+    obj.pop('sig', None)
     orig_sig = private_key.sign(dag_cbor.encode(obj), ec.ECDSA(hashes.SHA256()))
     r, s = decode_dss_signature(apply_low_s_mitigation(orig_sig, private_key.curve))
     obj['sig'] = r.to_bytes(32, 'big') + s.to_bytes(32, 'big')

@@ -145,6 +145,8 @@ _Non-breaking changes:
 * `xrpc_proxy`:
   * Fix crash when the upstream response has no `Content-Type`.
   * Use webutil's user agent, configurable with `webutil.util.set_user_agent`.
+* `util`:
+  * `sign`: if the object already has a `sig` field, drop it before signing. Previously, the resulting signature was invalid.
 
 ### 3.1 - 2026-10-18
 

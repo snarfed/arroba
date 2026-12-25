@@ -69,6 +69,12 @@ class UtilTest(TestCase):
         sign(commit, self.key)
         assert verify_sig(commit, self.key.public_key())
 
+    def test_sign_replaces_existing_sig(self):
+        for sig in None, b'old':
+            with self.subTest(sig=sig):
+                commit = sign({'foo': 'bar', 'sig': sig}, self.key)
+                assert verify_sig(commit, self.key.public_key())
+
     def test_sign_low_s(self):
         # ECDSA picks a random nonce per signature, so S is high roughly half the time
         order = self.key.curve.group_order
