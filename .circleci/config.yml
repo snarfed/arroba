@@ -6,17 +6,29 @@ version: 2.1
 
 jobs:
   build:
+    parameters:
+      # which Python version and dependency resolution strategy to test:
+      # * highest: newest deps
+      # * lowest-direct: oldest direct deps at or above our version specifiers, to
+      #   make sure we don't use a feature added in a higher version of a dep than
+      #   we declare
+      python:
+        type: string
+      resolution:
+        type: enum
+        enum: [lowest-direct, highest]
+
     docker:
-      - image: cimg/python:3.14
+      - image: cimg/python:<< parameters.python >>
 
     steps:
       - checkout
 
       - restore_cache:
           keys:
-            - venv-4-{{ .Branch }}-{{ checksum "pyproject.toml" }}
-            - venv-4-{{ .Branch }}-
-            - venv-4-
+            - venv-4-<< parameters.python >>-<< parameters.resolution >>-{{ .Branch }}-{{ checksum "pyproject.toml" }}
+            - venv-4-<< parameters.python >>-<< parameters.resolution >>-{{ .Branch }}-
+            - venv-4-<< parameters.python >>-<< parameters.resolution >>-
 
       - run:
           name: Base dependencies
@@ -26,16 +38,21 @@ jobs:
             curl https://packages.cloud.google.com/apt/doc/apt-key.gpg | sudo apt-key --keyring /usr/share/keyrings/cloud.google.gpg add -
             sudo apt-get update
             sudo apt-get install -y google-cloud-cli google-cloud-cli-firestore-emulator openjdk-21-jre-headless
+            # libmediainfo0v5 provides libmediainfo.so for older versions of pymediainfo
+            sudo apt-get install -y libmediainfo0v5
             git clone --depth=1 https://github.com/bluesky-social/atproto.git ../atproto
 
       - run:
           name: Python dependencies
           command: |
-            pip -V
-            # make sure we install these at head, below
-            pip uninstall -y carbox dag-json lexrpc pywebutil
-            pip install -U .[datastore,flask,tests] 'git+https://github.com/snarfed/carbox.git#egg=carbox' 'git+https://github.com/snarfed/dag-json.git#egg=dag-json' 'git+https://github.com/snarfed/lexrpc.git#egg=lexrpc' 'git+https://github.com/snarfed/webutil.git#egg=pywebutil'
-            pip install coverage coveralls flake8
+            pip install -U uv
+
+            # install our own packages at head, from git. --no-sources since our
+            # other repos aren't checked out here
+            uv pip install --system --no-sources --resolution=<< parameters.resolution >> '.[datastore,flask,tests]' 'carbox @ git+https://github.com/snarfed/carbox.git' 'dag-json @ git+https://github.com/snarfed/dag-json.git' 'lexrpc @ git+https://github.com/snarfed/lexrpc.git' 'pywebutil @ git+https://github.com/snarfed/webutil.git'
+
+            # install CI tools separately so lowest-direct doesn't downgrade them
+            uv pip install --system coverage coveralls flake8
 
       - run:
           name: Python tests
@@ -53,12 +70,26 @@ jobs:
             flake8 --select=F811 tests/test_*.py
 
       - save_cache:
-          key: venv-4-{{ .Branch }}-{{ checksum "pyproject.toml" }}
+          key: venv-4-<< parameters.python >>-<< parameters.resolution >>-{{ .Branch }}-{{ checksum "pyproject.toml" }}
           paths:
-            # only cache pip downloads, not installed packages in ~/.pyenv. cimg/python
+            # only cache uv and pip downloads, not installed packages in ~/.pyenv. cimg/python
             # has its own packages there, and restoring a cache on top of a newer image
             # mixes files from different versions of the same package.
+            - /home/circleci/.cache/uv
             - /home/circleci/.cache/pip
 
       - store_artifacts:
           path: /tmp/coverage_html
+
+workflows:
+  build:
+    jobs:
+      # both must pass
+      - build:
+          name: python-3.14
+          python: '3.14'
+          resolution: highest
+      - build:
+          name: python-3.11-lowest-direct
+          python: '3.11'
+          resolution: lowest-direct
