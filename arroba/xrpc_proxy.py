@@ -17,9 +17,9 @@ from flask import request
 from lexrpc.base import ValidationError, XrpcError
 from lexrpc.flask_server import RESPONSE_HEADERS
 import requests
-from requests.structures import CaseInsensitiveDict
 import webutil.util
 from webutil.util import HTTP_TIMEOUT, parse_iso8601, session
+from werkzeug.datastructures import Headers
 
 from . import did
 from . import permissions
@@ -212,7 +212,7 @@ def handler(nsid):
 
     # case insensitive so that the upstream service's headers collide with
     # ours instead of both ending up in the response
-    headers = CaseInsensitiveDict(
+    headers = Headers(
         (name, val) for name, val in resp.headers.items()
         # hop-by-hop trailers are connection-specific. trailer header
         # is due to a historic typo in the HTTP RFC.
