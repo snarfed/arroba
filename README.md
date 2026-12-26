@@ -118,14 +118,14 @@ Optional, only used in [com.atproto.repo](https://arroba.readthedocs.io/en/stabl
 
 ## Changelog
 
-### 3.2 - unreleased
+### 3.2 - 2026-12-26
 
-_Breaking changes:
+_Breaking changes:_
 
 * `server`:
   * `authorize`: change `writes` arg to `perms`, a sequence of `permissions.Repo`/`Rpc`/`Blob`. Allow `did=None` for requests that don't target a specific repo, eg `uploadBlob`.
 
-_Non-breaking changes:
+_Non-breaking changes:_
 
 * `permissions`:
   * Add [`blob`](https://atproto.com/specs/permission#blob) support.

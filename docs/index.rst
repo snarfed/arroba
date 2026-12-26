@@ -212,6 +212,71 @@ XRPC handlers:
 Changelog
 ---------
 
+3.2 - 2026-12-26
+~~~~~~~~~~~~~~~~
+
+*Breaking changes:*
+
+- ``server``:
+
+  - ``authorize``: change ``writes`` arg to ``perms``, a sequence of
+    ``permissions.Repo``/``Rpc``/``Blob``. Allow ``did=None`` for
+    requests that don’t target a specific repo, eg ``uploadBlob``.
+
+*Non-breaking changes:*
+
+- ``permissions``:
+
+  - Add `blob <https://atproto.com/specs/permission#blob>`__
+    support.
+  - Fix parsing scopes without query parameters, eg ``repo:*``, in
+    Python 3.9 and 3.10.
+  - ``allows``: ``transition:generic`` no longer includes Bluesky chat,
+    ie ``chat.bsky.*`` methods.
+
+- ``xrpc_repo``:
+
+  - ``getRecord``, ``listRecords``: optimize, don’t re-encode records to
+    compute their CIDs.
+  - ``uploadBlob``: enforce ``blob`` OAuth scopes.
+  - ``importRepo``: return HTTP 400 on truncated or empty CAR input
+    instead of crashing.
+
+- ``storage``:
+
+  - ``Storage.commit``: if all writes are no-op updates, don’t commit.
+    Instead, return the repo’s existing head commit, and pass the
+    allocated sequence number to the callback as ``lost_seq``.
+
+- ``firehose``:
+
+  - ``subscribeRepos``: populate ``since`` in ``#commit`` events with
+    the previous commit’s rev.
+  - ``Collector``: if preloading the rollback window fails at startup,
+    eg because memcache is down or was flushed, retry instead of dying.
+
+- ``datastore_storage``:
+
+  - ``AtpRemoteBlob.get_or_create``: store ``mime_type`` lower case,
+    without parameters, eg ``image/png`` for
+    ``Image/PNG; charset=binary``.
+  - ``AtpRemoteBlob.get_or_create``: if the connection drops while we’re
+    reading the blob’s body, refetch it next time instead of never
+    trying again.
+
+- ``xrpc_proxy``:
+
+  - Fix crash when the upstream response has no ``Content-Type``.
+  - Use webutil’s user agent, configurable with
+    ``webutil.util.set_user_agent``.
+
+- ``util``:
+
+  - ``sign``: if the object already has a ``sig`` field, drop it before
+    signing. Previously, the resulting signature was invalid.
+
+.. _section-1:
+
 3.1 - 2026-10-18
 ~~~~~~~~~~~~~~~~
 
@@ -318,7 +383,7 @@ Changelog
     be off by a microsecond, due to floating point error in the UNIX
     timestamp conversion.
 
-.. _section-1:
+.. _section-2:
 
 3.0 - 2026-07-01
 ~~~~~~~~~~~~~~~~
@@ -363,7 +428,7 @@ migration details.
 - ``com.atproto.sync.getRepo``: drastically optimize, it’s 15-20x faster
   or more for large repos, and uses much less memory.
 
-.. _section-2:
+.. _section-3:
 
 2.0 - 2026-02-07
 ~~~~~~~~~~~~~~~~
@@ -435,7 +500,7 @@ migration details.
     continue serving
     (`snarfed/bridgy-fed#2150 <https://github.com/snarfed/bridgy-fed/issues/2150>`__).
 
-.. _section-3:
+.. _section-4:
 
 1.0 - 2025-09-13
 ~~~~~~~~~~~~~~~~
@@ -481,7 +546,7 @@ migration details.
     additional overhead per subscriber
     (`#52 <https://github.com/snarfed/arroba/issues/52>`__).
 
-.. _section-4:
+.. _section-5:
 
 0.8 - 2025-03-13
 ~~~~~~~~~~~~~~~~
@@ -536,7 +601,7 @@ serve the latest one
 fix: Use string TID for ``rev``, not integer sequence number. \* Bug
 fix: don’t set status to ``null`` if the account is active.
 
-.. _section-5:
+.. _section-6:
 
 0.7 - 2024-11-08
 ~~~~~~~~~~~~~~~~
@@ -598,7 +663,7 @@ fix: don’t set status to ``null`` if the account is active.
     claims, eg
     `lxm <https://github.com/bluesky-social/atproto/discussions/2687>`__.
 
-.. _section-6:
+.. _section-7:
 
 0.6 - 2024-06-24
 ~~~~~~~~~~~~~~~~
@@ -686,7 +751,7 @@ fix: don’t set status to ``null`` if the account is active.
   when appropriate
   (`snarfed/bridgy-fed#1083 <https://github.com/snarfed/bridgy-fed/issues/1083>`__).
 
-.. _section-7:
+.. _section-8:
 
 0.5 - 2024-03-16
 ~~~~~~~~~~~~~~~~
@@ -726,7 +791,7 @@ fix: don’t set status to ``null`` if the account is active.
   - Implement ``getBlob``, right now only based on “remote” blobs stored
     in ``AtpRemoteBlob``\ s in datastore storage.
 
-.. _section-8:
+.. _section-9:
 
 0.4 - 2023-09-19
 ~~~~~~~~~~~~~~~~
@@ -767,7 +832,7 @@ fix: don’t set status to ``null`` if the account is active.
   - Drop bundled ``app.bsky``/``com.atproto`` lexicons, use
     `lexrpc <https://lexrpc.readthedocs.io/>`__\ ’s instead.
 
-.. _section-9:
+.. _section-10:
 
 0.3 - 2023-08-29
 ~~~~~~~~~~~~~~~~
@@ -785,7 +850,7 @@ minimal demo code needed to wrap arroba in a fully functional PDS.
 
 - …and much more.
 
-.. _section-10:
+.. _section-11:
 
 0.2 - 2023-05-18
 ~~~~~~~~~~~~~~~~
@@ -795,7 +860,7 @@ storage. This completes the first pass at all PDS data structures. Next
 release will include initial implementations of the
 ``com.atproto.sync.*`` XRPC methods.
 
-.. _section-11:
+.. _section-12:
 
 0.1 - 2023-04-30
 ~~~~~~~~~~~~~~~~
@@ -836,7 +901,7 @@ Here’s how to package, test, and ship a new release.
     ``sh  uv build  twine upload -r pypitest dist/arroba-$ver.tar.gz dist/arroba-$ver-py3-none-any.whl``
 
 7.  Install from test.pypi.org.
-    ``sh  cd /tmp  python -m venv .venv  source .venv/bin/activate.csh  # make sure we force pip to use the uploaded version  pip uninstall arroba  pip install -i https://test.pypi.org/simple --extra-index-url https://pypi.org/simple arroba==$ver``
+    ``sh  cd /tmp  python -m venv .venv  source .venv/bin/activate.csh  # make sure we force pip to use the uploaded version  pip uninstall arroba  'pip' install -i https://test.pypi.org/simple --extra-index-url https://pypi.org/simple arroba==$ver``
 
 8.  Smoke test that the code trivially loads and runs. \`sh python
 
