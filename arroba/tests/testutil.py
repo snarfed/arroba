@@ -140,14 +140,10 @@ class DatastoreTest(TestCase):
         # disable in-memory cache
         # https://github.com/googleapis/python-ndb/issues/888
         self.ndb_context = ndb_client.context(cache_policy=lambda key: False)
-        self.ndb_context.__enter__()
+        self.enterContext(self.ndb_context)
 
     def _make_storage(self):
         return datastore_storage.DatastoreStorage(ndb_client=ndb_client)
-
-    def tearDown(self):
-        self.ndb_context.__exit__(None, None, None)
-        super().tearDown()
 
 
 class XrpcTestCase(TestCase):

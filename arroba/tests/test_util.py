@@ -32,6 +32,9 @@ from .testutil import TestCase
 
 class UtilTest(TestCase):
 
+    def test_action(self):
+        self.assertEqual(['create', 'update', 'delete'], [str(a) for a in util.Action])
+
     def test_dag_cbor_cid(self):
         self.assertEqual(
             CID.decode('bafyreiblaotetvwobe7cu2uqvnddr6ew2q3cu75qsoweulzku2egca4dxq'),

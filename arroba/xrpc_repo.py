@@ -294,7 +294,7 @@ def apply_writes(input):
     for write in input['writes']:
         type = write['$type'].partition('#')[2]
         rkey = write.get('rkey') or next_tid()
-        writes.append(Write(action=Action[type.upper()],
+        writes.append(Write(action=Action(type),
                             collection=write['collection'],
                             rkey=rkey,
                             record=write.get('value')))

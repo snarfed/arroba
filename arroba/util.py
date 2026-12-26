@@ -3,7 +3,7 @@ import base64
 from collections import namedtuple
 import copy
 from datetime import datetime, timedelta, timezone
-from enum import auto, Enum
+from enum import auto, StrEnum
 from io import BytesIO
 import json
 import logging
@@ -49,11 +49,8 @@ DISABLE_GETREPO = bool(os.environ.get('DISABLE_GETREPO'))
 GETREPO_TOKEN = os.environ.get('GETREPO_TOKEN') or webutil.util.read('getrepo_token')
 
 
-class Action(Enum):
-    """Used in :meth:`storage.Storage.commit` and :mod:`permissions`.
-
-    TODO: switch to StrEnum once we can require Python 3.11.
-    """
+class Action(StrEnum):
+    """Used in :meth:`storage.Storage.commit` and :mod:`permissions`."""
     CREATE = auto()
     UPDATE = auto()
     DELETE = auto()

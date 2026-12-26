@@ -185,7 +185,7 @@ class AtpBlock(ndb.Model):
         Returns:
           Block
         """
-        ops = [storage.CommitOp(action=Action[op.action.upper()], path=op.path,
+        ops = [storage.CommitOp(action=Action(op.action), path=op.path,
                                 cid=CID.decode(op.cid) if op.cid else None,
                                 prev_cid=CID.decode(op.prev_cid) if op.prev_cid else None)
                for op in self.ops]
@@ -202,7 +202,7 @@ class AtpBlock(ndb.Model):
         Returns:
           AtpBlock:
         """
-        ops = [CommitOp(action=op.action.name.lower(), path=op.path,
+        ops = [CommitOp(action=op.action.value, path=op.path,
                         cid=op.cid.encode('base32') if op.cid else None,
                         prev_cid=op.prev_cid.encode('base32') if op.prev_cid else None)
                for op in (block.ops or [])]

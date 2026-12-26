@@ -118,6 +118,17 @@ Optional, only used in [com.atproto.repo](https://arroba.readthedocs.io/en/stabl
 
 ## Changelog
 
+### 4.0 - unreleased
+
+_Breaking changes:_
+
+* Drop support for Python 3.9 and 3.10. Python 3.11 is now the minimum.
+* `util`:
+  * `Action` is now a `StrEnum`. Its values are now the lower case strings `create`, `update`, and `delete` instead of integers.
+
+_Non-breaking changes:_
+
+
 ### 3.2 - 2026-12-26
 
 _Breaking changes:_

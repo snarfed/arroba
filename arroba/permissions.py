@@ -27,7 +27,7 @@ from .util import Action
 logger = logging.getLogger(__name__)
 
 # maps action names in scope strings to Actions. case-sensitive.
-SCOPE_ACTIONS = {action.name.lower(): action for action in Action}
+SCOPE_ACTIONS = {action.value: action for action in Action}
 
 # printable, non-whitespace ASCII
 SCOPE_RE = re.compile(r'[!-~]+')
@@ -121,11 +121,7 @@ def parse(scope):
     if colon and not positional:
         raise ValueError(f'Empty positional parameter in {scope}')
 
-    # before Python 3.11, parse_qs with strict_parsing raises ValueError on ''
-    params = {}
-    if query:
-        params = parse_qs(query, keep_blank_values=True, strict_parsing=True)
-
+    params = parse_qs(query, keep_blank_values=True, strict_parsing=True)
     if unknown := params.keys() - {param, other}:
         raise ValueError(f'Invalid parameter(s) {unknown} in {scope}')
     elif positional and param in params:
@@ -228,7 +224,7 @@ def insufficient_scope(permission):
       XrpcError: with the scope the credential would have needed
     """
     if isinstance(permission, Repo):
-        action = permission.action[0].name.lower()
+        action = permission.action[0].value
         scope = f'repo:{permission.collection[0]}?action={action}'
     elif isinstance(permission, Rpc):
         aud = quote(permission.service[0], safe=':')
@@ -261,8 +257,7 @@ def describe(scope):
     descriptions = []
     for perm in parse(scope):
         if isinstance(perm, Repo):
-            actions = _join([action.name.lower()
-                             for action in perm.action]).capitalize()
+            actions = _join(perm.action).capitalize()
             collections = 'all' if '*' in perm.collection else _join(perm.collection)
             descriptions.append(f'{actions} {collections} records')
         elif isinstance(perm, Blob):

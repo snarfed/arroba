@@ -511,18 +511,19 @@ def get_author_feed(output, records, repo, service_did):
             embed = embed['media']
         embed_type = embed.get('$type')
 
-        if filter == 'posts_with_replies':
-            return True
-        elif filter == 'posts_no_replies':
-            return not reply
-        elif filter == 'posts_with_media':
-            return embed_type in ('app.bsky.embed.images',
-                                  'app.bsky.embed.gallery')
-        elif filter == 'posts_with_video':
-            return embed_type == 'app.bsky.embed.video'
-        elif filter == 'posts_and_author_threads':
-            return (not reply
-                    or reply['root']['uri'].startswith(f'at://{repo.did}/'))
+        match filter:
+            case 'posts_with_replies':
+                return True
+            case 'posts_no_replies':
+                return not reply
+            case 'posts_with_media':
+                return embed_type in ('app.bsky.embed.images',
+                                      'app.bsky.embed.gallery')
+            case 'posts_with_video':
+                return embed_type == 'app.bsky.embed.video'
+            case 'posts_and_author_threads':
+                return (not reply
+                        or reply['root']['uri'].startswith(f'at://{repo.did}/'))
 
         return False
 

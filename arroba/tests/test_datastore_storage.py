@@ -310,7 +310,7 @@ class DatastoreStorageTest(DatastoreTest):
         # a later request or thread, with its own context
         self.ndb_context.__exit__(None, None, None)
         self.ndb_context = ndb_client.context(cache_policy=lambda key: False)
-        self.ndb_context.__enter__()
+        self.enterContext(self.ndb_context)
         new_context = ndb.context.get_context()
 
         del blocks

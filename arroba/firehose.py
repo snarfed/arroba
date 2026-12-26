@@ -398,7 +398,7 @@ def process_event(event, prev_commit=None):
     if event.commit.ops:
         for op in event.commit.ops:
             event_op = {
-                'action': op.action.name.lower(),
+                'action': op.action.value,
                 'path': op.path,
                 'cid': None if op.action == Action.DELETE else op.cid,
             }
