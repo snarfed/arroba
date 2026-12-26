@@ -121,7 +121,11 @@ def parse(scope):
     if colon and not positional:
         raise ValueError(f'Empty positional parameter in {scope}')
 
-    params = parse_qs(query, keep_blank_values=True, strict_parsing=True)
+    # before Python 3.11, parse_qs with strict_parsing raises ValueError on ''
+    params = {}
+    if query:
+        params = parse_qs(query, keep_blank_values=True, strict_parsing=True)
+
     if unknown := params.keys() - {param, other}:
         raise ValueError(f'Invalid parameter(s) {unknown} in {scope}')
     elif positional and param in params:

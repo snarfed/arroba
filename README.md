@@ -129,6 +129,7 @@ _Non-breaking changes:
 
 * `permissions`:
   * Add [`blob`](https://atproto.com/specs/permission#blob) support.
+  * Fix parsing scopes without query parameters, eg `repo:*`, in Python 3.9 and 3.10.
   * `allows`: `transition:generic` no longer includes Bluesky chat, ie `chat.bsky.*` methods.
 * `xrpc_repo`:
   * `getRecord`, `listRecords`: optimize, don't re-encode records to compute their CIDs.

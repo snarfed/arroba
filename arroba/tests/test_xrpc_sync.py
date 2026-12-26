@@ -2,7 +2,6 @@
 import copy
 from datetime import datetime, timedelta
 from io import BytesIO
-import logging
 import os
 import threading
 from threading import Barrier, Event, Semaphore, Thread
@@ -1636,7 +1635,9 @@ class DatastoreMemcacheSequencesSubscribeReposTest(SubscribeReposTest,
         started.wait()
 
         with patch.object(MemcacheSequences, 'last', return_value=None), \
-             self.assertNoLogs(firehose.logger, logging.ERROR):
+             patch.object(firehose.logger, 'error') as mock_error:
             self.storage.sequences.allocate(SUBSCRIBE_REPOS_NSID)  # skip a seq
             self.storage.write_event(self.repo, 'identity')
             subscriber.join()
+
+        mock_error.assert_not_called()
