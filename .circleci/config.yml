@@ -67,7 +67,7 @@ jobs:
             # check for unintentionally overridden test methods
             # https://flake8.pycqa.org/en/latest/user/error-codes.html#error-codes
             # https://flake8.pycqa.org/en/latest/user/options.html#cmdoption-flake8-select
-            flake8 --select=F811 tests/test_*.py
+            python -m flake8 --select=F811 arroba/tests/test_*.py
 
       - save_cache:
           key: venv-4-<< parameters.python >>-<< parameters.resolution >>-{{ .Branch }}-{{ checksum "pyproject.toml" }}
