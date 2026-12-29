@@ -123,6 +123,7 @@ Optional, only used in [com.atproto.repo](https://arroba.readthedocs.io/en/stabl
 _Breaking changes:_
 
 * Drop support for Python 3.9 and 3.10. Python 3.11 is now the minimum.
+* Remove the `memcache` module, including `Lease`.
 * `util`:
   * `Action` is now a `StrEnum`. Its values are now the lower case strings `create`, `update`, and `delete` instead of integers.
 

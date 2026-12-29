@@ -17,10 +17,6 @@ firehose
 --------
 .. automodule:: arroba.firehose
 
-memcache
---------
-.. automodule:: arroba.memcache
-
 mst
 ---
 .. automodule:: arroba.mst
