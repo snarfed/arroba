@@ -1425,8 +1425,18 @@ class DatastoreXrpcSyncTest(XrpcSyncTest, testutil.DatastoreTest):
             resp = xrpc_sync.get_blob({}, did='did:web:user.com', cid=cid)
 
         self.assertEqual(301, r.exception.status)
-        self.assertEqual('http://blob', r.exception.to)
+        self.assertEqual('http://blob/', r.exception.to)
         self.assertIn('Cache-Control', r.exception.headers)
+
+    def test_get_blob_url_with_backslashes(self):
+        cid = 'bafkreicqpqncshdd27sgztqgzocd3zhhqnnsv6slvzhs5uz6f57cq6lmtq'
+        AtpRemoteBlob(id=r'http://blob.com\pics\a.jpg?b', cid=cid, size=13,
+                      last_fetched=NOW).put()
+
+        with self.assertRaises(Redirect) as r:
+            xrpc_sync.get_blob({}, did='did:web:user.com', cid=cid)
+
+        self.assertEqual('http://blob.com/%5Cpics%5Ca.jpg?b', r.exception.to)
 
     def test_get_blob_missing(self):
         with self.assertRaises(ValueError) as e:

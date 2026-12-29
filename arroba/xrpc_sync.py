@@ -248,13 +248,17 @@ def get_blob(input, did=None, cid=None):
         if blob.status:
             continue
 
+        # redirect to the URL that requests actually fetches. it handles some
+        # malformed URLs, eg with backslashes, that crash werkzeug
+        prepared = requests.PreparedRequest()
         try:
             blob.maybe_fetch(get_fn=webutil.util.session.get)
+            prepared.prepare_url(blob.url or blob.key.id(), None)
         except requests.RequestException:
             continue
 
         if not blob.status:
-            raise Redirect(to=blob.url or blob.key.id(), status=301,
+            raise Redirect(to=prepared.url, status=301,
                            headers=GET_BLOB_CACHE_CONTROL)
 
     err = ValueError(f'No blob found for CID {cid}')

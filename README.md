@@ -129,6 +129,8 @@ _Breaking changes:_
 _Non-breaking changes:_
 
 * `xrpc_proxy`: bug fix for Werkzeug before 3.1, proxied requests returned HTTP 500.
+* `xrpc_sync`:
+  * `getBlob`: fix crash on malformed blob URLs, eg with backslashes.
 
 ### 3.2 - 2026-12-26
 
